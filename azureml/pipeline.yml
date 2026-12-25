@@ -1,0 +1,92 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipelineJob.schema.json
+# The full pipeline, using the components registered in the workspace.
+# Submit from the Azure ML studio terminal (or any machine with the az ml extension):
+#     az ml job create -f azureml/pipeline.yml --web
+# Same graph as building it by hand in the Designer (see docs/AZURE_ML_STUDIO_GUIDE.md).
+type: pipeline
+display_name: AQI pipeline (4 models, select best)
+experiment_name: tn-aqi-pipeline
+description: Clean data, run each model as its own step, build the ensemble, register the best model, publish for the dashboard
+
+settings:
+  default_compute: azureml:cpu-cluster
+
+inputs:
+  raw:
+    type: uri_folder
+    path: azureml:tn-aqi-raw@latest
+  horizon: 28
+  n_val_folds: 6
+  n_test_folds: 4
+  n_trials: 40
+
+jobs:
+  prepare:
+    type: command
+    component: azureml:aqi_prepare@latest
+    inputs:
+      raw: ${{parent.inputs.raw}}
+
+  gb_v1:
+    type: command
+    component: azureml:aqi_gb_v1@latest
+    inputs:
+      processed: ${{parent.jobs.prepare.outputs.processed}}
+      horizon: ${{parent.inputs.horizon}}
+      n_val_folds: ${{parent.inputs.n_val_folds}}
+      n_test_folds: ${{parent.inputs.n_test_folds}}
+
+  sarima:
+    type: command
+    component: azureml:aqi_sarima@latest
+    inputs:
+      processed: ${{parent.jobs.prepare.outputs.processed}}
+      horizon: ${{parent.inputs.horizon}}
+      n_val_folds: ${{parent.inputs.n_val_folds}}
+      n_test_folds: ${{parent.inputs.n_test_folds}}
+
+  gb_final:
+    type: command
+    component: azureml:aqi_gb_final@latest
+    inputs:
+      processed: ${{parent.jobs.prepare.outputs.processed}}
+      horizon: ${{parent.inputs.horizon}}
+      n_val_folds: ${{parent.inputs.n_val_folds}}
+      n_test_folds: ${{parent.inputs.n_test_folds}}
+      n_trials: ${{parent.inputs.n_trials}}
+
+  ensemble:
+    type: command
+    component: azureml:aqi_ensemble@latest
+    inputs:
+      processed: ${{parent.jobs.prepare.outputs.processed}}
+      sarima: ${{parent.jobs.sarima.outputs.model_output}}
+      gb_final: ${{parent.jobs.gb_final.outputs.model_output}}
+
+  select_register:
+    type: command
+    component: azureml:aqi_select_register@latest
+    inputs:
+      processed: ${{parent.jobs.prepare.outputs.processed}}
+      gb_v1: ${{parent.jobs.gb_v1.outputs.model_output}}
+      sarima: ${{parent.jobs.sarima.outputs.model_output}}
+      gb_final: ${{parent.jobs.gb_final.outputs.model_output}}
+      ensemble: ${{parent.jobs.ensemble.outputs.model_output}}
+      model_name: aqi-forecaster
+
+  publish:
+    type: command
+    component: azureml:aqi_publish@latest
+    inputs:
+      processed: ${{parent.jobs.prepare.outputs.processed}}
+      selected: ${{parent.jobs.select_register.outputs.selected}}
+      source: bundled
+    outputs:
+      run_out:
+        type: uri_folder
+        mode: upload
+        path: azureml://datastores/aqi_results/paths/runs/${{name}}/
+      latest_out:
+        type: uri_folder
+        mode: upload
+        path: azureml://datastores/aqi_results/paths/latest/

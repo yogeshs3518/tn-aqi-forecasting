@@ -1,0 +1,14 @@
+# Dashboard, local pipeline and Azure ML client (used locally and on App Service)
+pandas>=2.2,<3
+numpy>=1.26
+scikit-learn>=1.5
+statsmodels>=0.14.4
+scipy>=1.13
+joblib>=1.4
+optuna>=4.0
+pyyaml>=6.0
+streamlit>=1.48,<2
+altair>=5
+azure-identity>=1.17
+azure-storage-blob>=12.20
+azure-ai-ml>=1.20

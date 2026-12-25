@@ -1,0 +1,19 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: end-to-end tests that run every pipeline step"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E402", "E731", "B023", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/streamlit_app.py" = ["E501"]   # long Altair chart specifications
+
+[tool.ruff.lint.isort]
+known-first-party = ["aqi", "pipeline", "models", "tuning", "evaluation", "steps", "storage", "azure_jobs", "config"]

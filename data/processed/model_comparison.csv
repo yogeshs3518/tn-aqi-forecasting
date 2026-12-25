@@ -1,0 +1,8 @@
+,Role,Validation MAE,MAE,MAE 95% CI low,MAE 95% CI high,RMSE,MASE,Bias,Category acc,Within 1 category,Skill vs best baseline (%),DM stat vs best baseline,DM p-value,n
+Ensemble (SARIMA + GB final),candidate,21.9186,25.1387,20.3941,30.6549,37.5837,0.977,-9.118,47.9527,93.8126,8.4244,-0.8576,0.393,1099.0
+Gradient boosting (final),candidate,21.9328,25.3423,20.5606,30.9251,37.7745,0.9861,-9.5209,45.7689,93.7216,7.6828,-0.7913,0.4304,1099.0
+SARIMA,candidate,22.7796,25.6598,21.1022,31.1899,38.2055,0.9774,-5.4915,50.7734,96.8153,6.526,-0.652,0.5158,1099.0
+Gradient boosting (v1),candidate,25.1212,28.9095,23.707,36.1952,42.1123,1.1281,-7.7315,45.1319,91.6288,-5.3121,0.6224,0.535,1099.0
+Baseline: persistence,baseline,,27.4513,21.7684,34.8734,41.917,1.0751,-10.1421,50.7734,93.5396,0.0,,,1099.0
+Baseline: seasonal naive (7),baseline,,34.7843,27.8678,41.8559,54.1797,1.336,-0.1722,41.7652,90.0819,-26.7125,1.9194,0.0575,1099.0
+Baseline: same week last year,baseline,,36.1978,30.102,43.3631,50.0296,1.4031,2.6395,39.5814,88.717,-31.8619,3.3323,0.0012,1099.0

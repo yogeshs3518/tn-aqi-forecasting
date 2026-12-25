@@ -1,0 +1,4 @@
+# Extra packages for the notebooks
+-r requirements.txt
+matplotlib>=3.8
+jupyter

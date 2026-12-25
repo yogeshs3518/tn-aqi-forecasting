@@ -1,0 +1,59 @@
+# Settings for training, tuning and evaluation.
+# Lives in src/ so it is uploaded with the Azure ML components.
+
+seed: 42
+
+split:
+  horizon: 28          # days forecast from each origin
+  n_test_folds: 4      # test windows at the end of the data: scored once, never used for choices
+  n_val_folds: 6       # validation windows: tuning and model selection only
+  val_layout: spread   # spread = evenly over the year before the test period, so every season is
+                       #   represented; consecutive = the windows just before the test period
+  min_train_days: 250  # history needed before the first validation origin
+
+scoring:
+  observed_only: true  # score only target days whose pollutant readings were all measured (not imputed)
+  mase_season: 7       # MASE scale: in-sample MAE of a 7-day seasonal naive forecast
+
+models:
+  gb_v1:               # first version from notebook 03, kept untuned as a reference
+    features: [recent, pollutants, calendar, last_year]
+    target: level
+    params: {max_iter: 400, learning_rate: 0.05, max_leaf_nodes: 31, min_samples_leaf: 40,
+             l2_regularization: 1.0, early_stopping: auto}
+
+  gb_final:            # tuned with Optuna on the validation windows
+    n_trials: 40
+    timeout_minutes: 30
+    search_space:
+      learning_rate: {type: float, low: 0.01, high: 0.2, log: true}
+      max_iter: {type: int, low: 100, high: 600, step: 50}
+      max_leaf_nodes: {type: int, low: 8, high: 64, log: true}
+      max_depth: {type: categorical, choices: [3, 4, 6, 8, null]}
+      min_samples_leaf: {type: int, low: 20, high: 600, log: true}
+      l2_regularization: {type: float, low: 0.001, high: 10.0, log: true}
+      max_features: {type: float, low: 0.5, high: 1.0}
+      use_pollutants: {type: categorical, choices: [true, false]}
+      use_calendar: {type: categorical, choices: [true, false]}
+      use_last_year: {type: categorical, choices: [true, false]}
+      target: {type: categorical, choices: [level, resid]}
+    interval_alpha: 0.2  # 80% prediction interval (10th and 90th percentiles, conformally calibrated)
+
+  sarima:
+    # (p, 0, q)(P, 0, Q)[7] with a constant, on log AQI; order chosen per station by AIC
+    grid: {p: [0, 1, 2], q: [0, 1, 2], P: [0, 1], Q: [0, 1]}
+    seasonal_period: 7
+    n_jobs: -1
+
+  ensemble:            # w * SARIMA + (1 - w) * gradient boosting (final), w tuned on validation
+    weight_grid_step: 0.05
+
+evaluation:
+  baselines: [persistence, seasonal_naive, climatology]
+  thresholds: [100, 200]   # high-pollution days to detect
+  bootstrap_reps: 1000
+  bootstrap_block_days: 7  # moving-block bootstrap keeps weekly autocorrelation
+  confidence: 0.95
+
+registry:
+  model_name: aqi-forecaster

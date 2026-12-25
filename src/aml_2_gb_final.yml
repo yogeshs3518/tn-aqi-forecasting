@@ -1,0 +1,45 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: aqi_gb_final
+display_name: 2c. Gradient boosting (final)
+description: >-
+  Gradient boosting tuned with Optuna (TPE sampler, median pruner) over model settings, feature groups and target type, with conformally calibrated 80% intervals.
+  Scores the validation windows (used for every tuning and selection decision) and the
+  test windows, then fits on all data and forecasts.
+version: 1
+inputs:
+  processed:
+    type: uri_folder
+  horizon:
+    type: integer
+    default: 28
+    min: 7
+    max: 28
+  n_val_folds:
+    type: integer
+    default: 6
+    min: 2
+    max: 8
+  n_test_folds:
+    type: integer
+    default: 4
+    min: 2
+    max: 6
+  n_trials:
+    type: integer
+    default: 40
+    min: 5
+    max: 200
+outputs:
+  model_output:
+    type: uri_folder
+code: .
+environment: azureml:aqi-env:1
+command: >-
+  python steps.py model --model gb_final
+  --processed ${{inputs.processed}}
+  --output ${{outputs.model_output}}
+  --horizon ${{inputs.horizon}}
+  --n-val-folds ${{inputs.n_val_folds}}
+  --n-test-folds ${{inputs.n_test_folds}}
+  --n-trials ${{inputs.n_trials}}

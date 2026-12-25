@@ -1,0 +1,24 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: aqi_ensemble
+display_name: 3. Ensemble (SARIMA + GB final)
+description: Weighted average of SARIMA and the final gradient boosting model; the weight is tuned on the validation windows.
+version: 1
+inputs:
+  processed:
+    type: uri_folder
+  sarima:
+    type: uri_folder
+  gb_final:
+    type: uri_folder
+outputs:
+  model_output:
+    type: uri_folder
+code: .
+environment: azureml:aqi-env:1
+command: >-
+  python steps.py ensemble
+  --processed ${{inputs.processed}}
+  --sarima ${{inputs.sarima}}
+  --gb-final ${{inputs.gb_final}}
+  --output ${{outputs.model_output}}

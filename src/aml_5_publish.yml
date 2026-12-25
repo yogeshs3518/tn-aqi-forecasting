@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: aqi_publish
+display_name: 5. Publish results for the dashboard
+description: Copies the dashboard files to runs/<job name>/ and to latest/, which the dashboard reads.
+version: 1
+inputs:
+  processed:
+    type: uri_folder
+  selected:
+    type: uri_folder
+  source:
+    type: string
+    default: bundled
+outputs:
+  run_out:
+    type: uri_folder
+  latest_out:
+    type: uri_folder
+code: .
+environment: azureml:aqi-env:1
+command: >-
+  python steps.py publish
+  --processed ${{inputs.processed}}
+  --selected ${{inputs.selected}}
+  --run-out ${{outputs.run_out}}
+  --latest-out ${{outputs.latest_out}}
+  --source ${{inputs.source}}

@@ -1,0 +1,34 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: aqi_select_register
+display_name: 4. Select best model and register it
+description: Selects the candidate with the lowest validation MAE, evaluates all candidates and three baselines on the test windows (bootstrap CIs, Diebold-Mariano, horizon, station, events, interval coverage), writes the model card and registers the selected model.
+version: 1
+inputs:
+  processed:
+    type: uri_folder
+  gb_v1:
+    type: uri_folder
+  sarima:
+    type: uri_folder
+  gb_final:
+    type: uri_folder
+  ensemble:
+    type: uri_folder
+  model_name:
+    type: string
+    default: aqi-forecaster
+outputs:
+  selected:
+    type: uri_folder
+code: .
+environment: azureml:aqi-env:1
+command: >-
+  python steps.py select
+  --processed ${{inputs.processed}}
+  --gb-v1 ${{inputs.gb_v1}}
+  --sarima ${{inputs.sarima}}
+  --gb-final ${{inputs.gb_final}}
+  --ensemble ${{inputs.ensemble}}
+  --output ${{outputs.selected}}
+  --register-name ${{inputs.model_name}}

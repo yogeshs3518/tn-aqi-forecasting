@@ -1,0 +1,7 @@
+{
+  "job_name": "local",
+  "source": "notebook 03",
+  "forecast_model": "Ensemble (SARIMA + GB final)",
+  "val_mae": 21.91863585177158,
+  "test_mae": 25.138697355016642
+}

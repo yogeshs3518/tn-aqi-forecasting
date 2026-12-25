@@ -1,0 +1,19 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: aqi_prepare
+display_name: 1. Clean data and calculate AQI
+description: Validates the station files, fills missing values per station and calculates the CPCB AQI.
+version: 1
+inputs:
+  raw:
+    type: uri_folder
+    description: Folder of station CSV files
+outputs:
+  processed:
+    type: uri_folder
+code: .
+environment: azureml:aqi-env:1
+command: >-
+  python steps.py prepare
+  --raw ${{inputs.raw}}
+  --processed ${{outputs.processed}}

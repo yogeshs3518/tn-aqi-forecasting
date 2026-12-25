@@ -1,0 +1,39 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: aqi_gb_v1
+display_name: 2a. Gradient boosting (v1)
+description: >-
+  First gradient boosting version with all feature groups and hand-picked settings, kept untuned as a reference.
+  Scores the validation windows (used for every tuning and selection decision) and the
+  test windows, then fits on all data and forecasts.
+version: 1
+inputs:
+  processed:
+    type: uri_folder
+  horizon:
+    type: integer
+    default: 28
+    min: 7
+    max: 28
+  n_val_folds:
+    type: integer
+    default: 6
+    min: 2
+    max: 8
+  n_test_folds:
+    type: integer
+    default: 4
+    min: 2
+    max: 6
+outputs:
+  model_output:
+    type: uri_folder
+code: .
+environment: azureml:aqi-env:1
+command: >-
+  python steps.py model --model gb_v1
+  --processed ${{inputs.processed}}
+  --output ${{outputs.model_output}}
+  --horizon ${{inputs.horizon}}
+  --n-val-folds ${{inputs.n_val_folds}}
+  --n-test-folds ${{inputs.n_test_folds}}

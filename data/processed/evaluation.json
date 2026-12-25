@@ -1,0 +1,47 @@
+{
+  "best": {
+    "model": "Ensemble (SARIMA + GB final)",
+    "key": "ensemble",
+    "selected_on": "validation MAE",
+    "val_mae": 21.91863585177158,
+    "test_mae": 25.138697355016642,
+    "test_mae_ci": [
+      20.39414114912776,
+      30.6549274695339
+    ],
+    "test_rmse": 37.583691951750275,
+    "candidates": [
+      "Gradient boosting (v1)",
+      "SARIMA",
+      "Gradient boosting (final)",
+      "Ensemble (SARIMA + GB final)"
+    ],
+    "registered_as": null
+  },
+  "best_baseline": "Baseline: persistence",
+  "intervals": {
+    "nominal": 0.8,
+    "coverage": 0.7616014558689718,
+    "mean_width": 68.4737765950385,
+    "winkler": 128.51483043955056,
+    "n": 1099
+  },
+  "splits": {
+    "val": [
+      "2023-09-08",
+      "2023-11-15",
+      "2024-01-22",
+      "2024-03-30",
+      "2024-06-06",
+      "2024-08-13"
+    ],
+    "test": [
+      "2024-09-10",
+      "2024-10-08",
+      "2024-11-05",
+      "2024-12-03"
+    ]
+  },
+  "horizon": 28,
+  "observed_only": true
+}
